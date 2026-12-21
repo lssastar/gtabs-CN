@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gTabs · 按需整理</title><link rel="stylesheet" href="panel.css"></head>
+<body>
+<header><div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#146457"/><path d="M6 18l8 4 8-4M6 14l8 4 8-4" stroke="#b4ebd6" stroke-width="1.7" stroke-linecap="round"/><path fill="#fff" d="m5 10 9-5 9 5-9 5z"/></svg>gTabs</div>
+<button id="settings" class="quiet">模型与设置</button></header>
+<main>
+<section id="home">
+<div class="total"><div>当前窗口 <strong id="count">–</strong> 页</div><button id="refresh" class="quiet">刷新</button></div>
+<h1>按任务整理标签页</h1>
+<div class="summary">
+<div><b id="ready">–</b><span>待整理</span></div>
+<div><b id="recent">–</b><span>最近保留</span></div>
+<div><b id="other">–</b><span>已分组或跳过</span></div>
+</div>
+<div class="sub" id="info"></div>
+<div id="changed" class="sub" hidden>窗口内容已变化。请点「刷新」更新列表，或继续使用本次选择。</div><div id="start"><button class="primary" id="generate">生成分组建议</button>
+<p class="hint" id="hint"></p>
+<details id="scope"><summary>查看并选择待整理的标签页</summary><div id="candidates"></div></details></div>
+<div id="preview" hidden><div class="total"><h2>分组预览</h2><button id="cancel" class="quiet">放弃建议</button></div>
+<p class="sub" id="summary"></p><div id="groups"></div>
+<div class="sticky"><button id="apply" class="primary">确认分组</button></div></div>
+<button id="undo" hidden>撤销上次分组并还原顺序</button>
+</section>
+<section id="config" hidden>
+<h1>模型与设置</h1>
+<form id="form" autocomplete="off">
+<fieldset><legend>模型服务</legend>
+<label>提供方<select id="provider"></select></label>
+<div id="remote">
+<label>接口地址<input id="base" type="url" placeholder="https://example.com/v1" spellcheck="false"></label>
+<small id="endpoint"></small>
+<label>模型名称<input id="model" list="models" placeholder="与提供方的模型 ID 一致" spellcheck="false"></label>
+<datalist id="models"></datalist>
+<label id="keyRow">API Key<input id="key" type="password" autocomplete="new-password" placeholder="仅保存在本机" spellcheck="false"></label>
+<small>密钥仅存于本机扩展存储，不同步。更换接口时请重新填写。</small></div>
+<p class="sub" id="local" hidden>由 Chrome 在本机处理。需支持 Prompt API，首次使用可能要下载模型。</p>
+<button type="button" id="test">测试连接</button>
+<small>只发送一条测试消息，服务商可能计费。</small>
+</fieldset>
+<fieldset><legend>整理范围</legend>
+<label class="row">保留最近新开的页数<input id="keep" type="number" min="0" max="999" required></label>
+<small>按新建顺序保护未分组网页。安装前已打开的页面按最右侧估算。</small>
+<label class="row">图标提醒阈值<input id="threshold" type="number" min="0" max="9999" required></label>
+<small>达到此数量时，图标显示可参与整理的未分组网页数。填 0 关闭。不会自动整理。</small>
+<label class="row">每批建议组数上限<input id="maxGroups" type="number" min="1" max="30" required></label>
+<label>跳过这些域名及其子域名<textarea id="excluded" rows="3" placeholder="每行一个域名"></textarea></label>
+<label class="toggle"><input type="checkbox" id="snippets">读取网页片段辅助分类</label>
+<small>开启需授权访问所有网站。仅生成建议时提取所选网页的描述、小标题和正文片段，最多 700 字符。远程模型会收到这些内容。无法读取时仅用标题和域名。</small>
+</fieldset>
+<div class="sticky"><button class="primary" type="submit" id="save">保存设置</button></div>
+<button type="button" id="resetKey">清除已存密钥</button>
+</form></section>
+</main>
+<div id="status" role="status" hidden></div>
+<footer>gTabs 中文版 · 基于 gTabs 开源项目改编</footer>
+<script type="module" src="panel.js"></script>
+</body></html>

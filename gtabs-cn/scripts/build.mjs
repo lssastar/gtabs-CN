@@ -1,0 +1,10 @@
+import {cp,rm,mkdir} from 'node:fs/promises';
+import {join,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=dirname(dirname(fileURLToPath(import.meta.url)));
+const src=join(root,'src'),dist=join(root,'dist');
+await rm(dist,{recursive:true,force:true});
+await mkdir(dist,{recursive:true});
+await cp(src,dist,{recursive:true});
+await cp(join(root,'PRIVACY.md'),join(dist,'PRIVACY.md'));
+console.log('Built dist/');

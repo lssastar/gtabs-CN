@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.zip
+*.crdownload
+.env*
+.DS_Store
+*.zip.sha256
+__pycache__/
+*.pem
+*.key
+*.log
