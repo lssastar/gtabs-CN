@@ -1,296 +1,56 @@
-# gTabs — AI Tab Organizer for Chrome
+# gtabs-CN
 
-<div align="center">
-  <br/>
+**标签页多了，再让 AI 帮你整理。** 平时按自己的习惯打开网页。需要整理时，选择想归类的标签页，预览 AI 给出的中文分组，确认后再应用到 Chrome 标签栏。
 
-  **Your tabs are a mess. One click fixes that.**
+基于 [原版 gTabs](https://github.com/vaddisrinivas/gtabs) 开发的非官方中文扩展，支持 DeepSeek、第三方 OpenAI 兼容接口、Ollama 和 Chrome 本地 AI。
 
-  gTabs uses any LLM to intelligently organize your Chrome tabs into color-coded groups.
-  It learns from your behavior, remembers your corrections, and gets smarter over time.
+[下载中文版源码 ZIP](https://github.com/lssastar/gtabs-CN/archive/refs/heads/cn.zip) · [安装与使用](#安装与使用) · [隐私说明](gtabs-cn/PRIVACY.md) · [更新记录](gtabs-cn/CHANGELOG.md) · [English](gtabs-cn/README.en.md)
 
-  <br/>
+![分组流程示意：16 个标签页中保留最近打开的 5 页，跳过 3 页，为其余 8 页生成可编辑的分组建议](gtabs-cn/docs/preview.svg)
 
-  [Star on GitHub](https://github.com/vaddisrinivas/gtabs) · [Install](https://github.com/vaddisrinivas/gtabs/releases) · [Report Issue](https://github.com/vaddisrinivas/gtabs/issues)
+## 它会怎样整理标签页？
 
-  [![✅ Merged — xyNNN/awesome-chrome](https://img.shields.io/badge/%E2%9C%85%20Merged-xyNNN%2Fawesome--chrome-green?style=flat-square)](https://github.com/xyNNN/awesome-chrome)
+比如你同时在 GitHub、技术博客和文档网站查资料，扩展可以把相关页面归到「浏览器扩展开发」和「中文语义检索」等任务下。同一网站的页面也可以分到不同组。
 
-  <br/>
-</div>
+| 你的操作 | 扩展的行为 |
+| --- | --- |
+| 继续打开网页 | 保留最近新开的 5 个符合条件的页面，数量可调。缺少创建记录时，按标签栏右侧优先估算 |
+| 标签页越开越多 | 符合条件的未分组网页达到 30 页时，图标显示数量。可以调整阈值或关闭提醒。不会自动移动标签或调用模型 |
+| 点击「生成分组建议」 | 只分析当前窗口中选中的网页，跳过固定页、已分组页、排除的域名和浏览器内部页 |
+| 检查预览 | 可以修改组名、选择颜色、取消勾选单页或整组 |
+| 点击「确认分组」 | 创建 Chrome 原生标签组。当前浏览器会话内，每个窗口可撤销最近一次分组，尽量恢复原顺序 |
 
-![gTabs demo](store-assets/demo-v05.gif)
+## 安装与使用
 
----
+适用于桌面版 Chrome 120 及以上，无需编译。
 
-## What's New in v0.5.1
+1. [下载本仓库的 cn 分支](https://github.com/lssastar/gtabs-CN/archive/refs/heads/cn.zip)，将 ZIP 解压到准备长期保留的位置。
+2. 在 Chrome 地址栏输入 `chrome://extensions/`，开启右上角的「开发者模式」。
+3. 点击「加载已解压的扩展程序」。进入解压后的仓库目录，再依次打开 **`gtabs-cn` → `src`**，选中这个 `src` 文件夹。
+4. 在扩展菜单里固定 **gTabs 中文版 · 按需整理**。点击图标打开侧栏，进入「模型与设置」，选择服务，测试连接并保存。
+5. 点击「刷新」，展开「查看并选择待整理的标签页」。选好至少两个网页后，点击「生成分组建议」，检查结果再点「确认分组」。
 
-**Service Worker Reliability** — gTabs now rebuilds Chrome context menus with a full cleanup pass, serializes overlapping tab-group rebuilds, and ignores duplicate context menu ID errors during reload. This fixes MV3 service worker startup failures like `Cannot create item with duplicate id gtabs-add-to-group`.
+> **选对目录**　中文版的清单文件在 [gtabs-cn/src/manifest.json](gtabs-cn/src/manifest.json)。仓库根目录的 `manifest.json` 和 `src/` 属于上游原版。如果看到英文界面，请检查加载路径。
 
-## What's New in v0.5
+## 模型设置
 
-**Smart Learning** — gTabs now learns from every interaction. Corrections you make before applying count 3x. Groups you remove are remembered and avoided. Domain affinity is weighted by frequency and recency with a 14-day decay half-life.
+| 服务 | 怎么填 |
+| --- | --- |
+| [DeepSeek 官方](https://api-docs.deepseek.com/zh-cn/) | 填写自己的 API Key。默认模型为 `deepseek-flash`，也可改为账号支持的模型 |
+| 第三方 OpenAI 兼容接口 | 填写服务商提供的 HTTPS 地址、模型 ID 和对应密钥。地址示例为 `https://example.com/v1` |
+| Ollama | 默认地址为 `http://localhost:11434/v1`，填写本机已安装的模型名 |
+| Chrome 本地 AI | 无需密钥。可用性取决于设备、Chrome 版本、语言及本地模型支持情况 |
 
-**Scheduled Re-org** — Set daily or weekly automatic re-organization at a time you choose. Wake up to perfectly organized tabs.
+第三方服务需支持非流式 Chat Completions 和 Bearer 认证。地址可以包含完整的 `/chat/completions` 路径。如果服务商要求 `/v1`，请在地址里写明。测试连接只发送一条简短消息，服务商可能计费。
 
-**Pinned Groups** — Mark groups as permanent so they survive re-organization. Pin "Comms" once, never lose it.
+## 隐私与数据
 
-**Group Health** — Drift detection warns when groups become incoherent. Merge/split suggestions appear when groups overlap or grow too large.
+- **生成建议前先排除敏感页面。** 默认发送所选网页的标题、域名和临时编号。可在设置里排除域名及其子域名，也可以在候选列表里取消勾选。到了预览阶段再取消勾选，只会阻止移动该页。
+- 「读取网页片段辅助分类」默认关闭。启用后需要网站访问权限，每页最多附带 700 个字符的描述、小标题或正文片段。选择远程模型时，提供商会收到这些内容。
+- API Key 保存在本机扩展存储中，不随 Chrome 同步。请勿在代码、公开讨论或截图里放入真实密钥。详见[隐私说明](gtabs-cn/PRIVACY.md)。
 
-**Smarter Routing** — New tabs opened from an existing grouped tab automatically join that group. Path-level affinity means `github.com/myorg` and `github.com/trending` can map to different groups.
+## 开发与许可
 
----
+在仓库根目录运行 `node gtabs-cn/scripts/preview.mjs`，可用模拟数据体验侧栏。演示时填写 `demo` 即可。测试、打包和发布步骤见[开发指南](gtabs-cn/CONTRIBUTING.md)。
 
-## Screenshots
-
-| Settings & Providers | Smart Learning | Organized Tabs |
-|:---:|:---:|:---:|
-| ![Settings](store-assets/screenshot-settings-1280x800.png) | ![Smart Learning](store-assets/screenshot-smart-learning-1280x800.png) | ![Organized](store-assets/screenshot-organized-1280x800.png) |
-
----
-
-## Features
-
-### Organize
-
-| | |
-|---|---|
-| **One-click Organize All** | AI groups every tab in your window by topic |
-| **Ungrouped Only** | Only touches tabs not already in a group |
-| **Suggestion-first UX** | Review, rename, recolor, remove — then apply |
-| **Undo** | Instantly restores the previous tab arrangement |
-| **Smart Merge** | Pre-assigns tabs to existing groups by title similarity before calling the LLM |
-
-### Learn
-
-| | |
-|---|---|
-| **Weighted Affinity** | Tracks how often each domain is placed in each group, decays stale patterns over 14 days |
-| **Path-level Affinity** | `github.com/myorg` maps separately from `github.com/trending` for multi-tenant sites |
-| **Correction Tracking** | When you rename groups or move tabs before applying, those edits are remembered as 3x signals |
-| **Rejection Memory** | When you remove a suggested group, gTabs remembers to avoid that grouping for 30 days |
-| **Pattern Mining** | Discovers domains that are frequently grouped together and uses them as co-occurrence hints |
-| **Opener Awareness** | New tabs opened from an existing grouped tab prefer joining that group |
-
-### Maintain
-
-| | |
-|---|---|
-| **Scheduled Re-org** | Daily or weekly automatic re-organization at a configurable time |
-| **Pinned Groups** | Mark groups as permanent — they survive re-organization |
-| **Group Drift Detection** | Warns when groups become incoherent and may need refreshing |
-| **Merge/Split Suggestions** | Detects overlapping groups (>60%) and oversized groups (>10 tabs, >5 domains) |
-| **Stale Tab Purge** | Remove inactive tabs older than a configurable threshold |
-
-### Tools
-
-| | |
-|---|---|
-| **Focus Mode** | Collapses all groups except the active one |
-| **Sort Groups** | Alphabetically sorts tabs by domain within each group |
-| **Clear Groups** | Ungroups everything in the current window |
-| **Duplicate Detection** | Finds tabs with the same URL |
-| **Zero-LLM Fast Routing** | Routes new tabs into existing groups via affinity — no API calls |
-| **Domain Rules** | Hard-wire `github.com` or `*.example.com` to `Dev`, always, skipping the LLM entirely |
-| **Tab Council Prep** | Optionally gather open AI provider tabs into a `tab-council` group for the separate Tab Council extension |
-
-### Providers
-
-| Provider | Cost | Setup |
-|----------|------|-------|
-| **Groq** | Free (rate limited) | [Get key](https://console.groq.com/keys) — no credit card |
-| **Grok (xAI)** | $25 free credit | [Get key](https://console.x.ai) |
-| **OpenRouter** | Free models available | [Get key](https://openrouter.ai/keys) |
-| **Ollama** | Free (local) | [Install](https://ollama.com/download) — no key needed |
-| **Chrome AI** | Free (local) | [Setup guide below](#chrome-ai-gemini-nano-setup) — two flags, no account |
-| **Anthropic** | Paid | [Get key](https://console.anthropic.com/settings/keys) |
-| **OpenAI** | Paid | [Get key](https://platform.openai.com/api-keys) |
-
----
-
-## Chrome AI (Gemini Nano) Setup
-
-Chrome AI runs Gemini Nano directly inside Chrome — no API key, no account, no cost, no data leaving your machine. It is the default provider in gTabs.
-
-### Requirements
-
-- Chrome 127 or later (stable, beta, or canary)
-- Two flags enabled
-
-### Steps
-
-1. Paste the following URL into Chrome's address bar and set the flag to **Enabled**:
-   ```
-   chrome://flags/#prompt-api-for-gemini-nano
-   ```
-
-2. Paste this URL and set to **Enabled BypassPerfRequirement**:
-   ```
-   chrome://flags/#optimization-guide-on-device-model
-   ```
-   > The BypassPerfRequirement variant allows model download on any hardware. Without it, Chrome may skip the download on lower-spec machines.
-
-3. Click **Relaunch** at the bottom of the flags page.
-
-4. Open gTabs Settings → Provider tab → click **Check again**. Once detected, the Chrome AI card will show **FREE** and become selectable.
-
-> **Note:** The Gemini Nano model (~1 GB) downloads automatically in the background after you enable the flags. The first organization may be slower while the model loads. Subsequent runs are instant.
-
-### Fallback
-
-If Chrome AI is not available (older Chrome, unsupported OS, or flags not set), gTabs will show a setup guide directly in the settings page with copy buttons for each flag URL. You can also click **Use Groq instead** to switch to Groq's free API in one click.
-
----
-
-## Quick Start
-
-### Install from release
-
-1. Download `gtabs-extension.zip` from [Releases](https://github.com/vaddisrinivas/gtabs/releases)
-2. Unzip anywhere
-3. Open `chrome://extensions` → enable **Developer mode**
-4. **Load unpacked** → select the unzipped folder
-5. Pin gTabs to your toolbar
-
-### Build from source
-
-```bash
-git clone https://github.com/vaddisrinivas/gtabs.git
-cd gtabs
-npm install
-npm run build    # → dist/
-```
-
-### Configure (30 seconds)
-
-1. Click gTabs icon → **Settings**
-2. Pick a provider → paste API key → pick model → **Test**
-3. Return to popup → **Organize All**
-
----
-
-## How It Works
-
-```
-User clicks "Organize All"
-  |
-  |-- Domain rules applied instantly (no LLM)
-  |
-  |-- Smart merge: title-match ungrouped tabs to existing groups
-  |
-  |-- Remaining tabs sent to LLM with:
-  |     |-- Weighted affinity   (github.com -> "Dev" 12x, recent)
-  |     |-- Correction signals  (user moved amazon.com to "Shopping" 3x)
-  |     |-- Rejection signals   (AVOID: news.com in "Dev")
-  |     |-- Co-occurrence       ([github.com, stackoverflow.com] often together)
-  |     |-- Opener hints        (Tab 5 opened from Tab 2)
-  |     |-- History patterns    (50 past groupings summarized)
-  |     '-- Prompt: "Group into max N groups, return JSON"
-  |
-  |-- Response parsed -> editable suggestion cards shown
-  |
-  '-- User reviews -> Apply -> chrome.tabs.group()
-        |-- Weighted affinity updated (frequency + timestamp)
-        |-- Path-level affinity updated for multi-tenant sites
-        |-- History recorded, costs tracked
-        '-- Corrections captured if user edited before applying
-```
-
----
-
-## Architecture
-
-```
-Popup / Options UI
-       |
-Background Service Worker
-   |-- LLM Provider Adapter (OpenAI, Anthropic, Groq, xAI, Ollama, Chrome AI)
-   |-- Grouper (prompt builder, parser, domain rules, title matching)
-   |-- Storage (weighted affinity, corrections, rejections, co-occurrence, history)
-   '-- Chrome APIs (tabs, tabGroups, alarms, storage)
-```
-
-| File | Role |
-|------|------|
-| `types.ts` | All interfaces — weighted affinity, corrections, rejections, settings |
-| `storage.ts` | Chrome storage wrapper — migration, decay math, summarizers |
-| `grouper.ts` | Prompt builder, JSON parser, title matching, domain rules |
-| `llm.ts` | Provider-agnostic LLM client with token counting |
-| `background.ts` | Service worker — orchestration, drift detection, scheduled re-org |
-| `popup.ts/html` | Action popup — organize, pin, correct, reject, merge/split |
-| `options.ts/html` | Settings — providers, learning toggles, schedules, pinned groups |
-
----
-
-## Settings
-
-### Behavior
-- **Max Groups** (2–15) — limit the number of groups AI creates
-- **Auto-organize Threshold** (2–25) — trigger when ungrouped tabs exceed this
-- **Title Truncation** (20–200) — max tab title chars sent to the LLM
-- **Stale Tab Age** (1–168h) — threshold for purging inactive tabs
-- **Auto-organize** — silently group when threshold met
-- **Protect Existing Groups** — only organize ungrouped tabs
-- **Zero-LLM Fast Routing** — route new tabs via affinity, no API calls
-- **Auto-pin Web Apps** — pin Gmail, Calendar, Jira, Spotify to the left
-
-### Smart Learning
-- **Correction Tracking** — learn from your edits before applying (on by default)
-- **Rejection Memory** — remember removed groups and avoid them (on by default)
-- **Group Drift Detection** — warn when groups become incoherent
-- **Pattern Mining** — discover co-occurring domains from history
-- **Drift Threshold** (20–80%) — coherence below which a group is flagged
-
-### Scheduled Re-org
-- **Schedule** — Off / Daily / Weekly
-- **Time of Day** (0–23) — hour when scheduled re-org runs
-
-### Pinned Groups
-- Groups marked as pinned survive all re-organization
-- Pin from popup (pin icon on each suggestion card) or settings page
-
----
-
-## Keyboard Shortcuts
-
-| Shortcut | Action |
-|----------|--------|
-| `Cmd+Shift+G` / `Ctrl+Shift+G` | Organize all tabs |
-| `Cmd+Shift+Z` / `Ctrl+Shift+Z` | Undo last grouping |
-
----
-
-## Development
-
-```bash
-npm install          # install dev deps
-npm test             # run 394 tests
-npm run test:watch   # watch mode
-npm run build        # build -> dist/
-npm run dev          # watch + rebuild on change
-```
-
----
-
-## Chrome Web Store Submission
-
-### HTTP localhost permission justification
-
-`manifest.json` declares `http://localhost:11434/*` in `host_permissions`. Chrome Web Store policy requires a written justification for plain-HTTP host permissions. Use the following text when submitting:
-
-> "The extension optionally connects to a locally running Ollama instance (http://localhost:11434) for private, on-device LLM inference. This is the only non-HTTPS endpoint and is entirely user-configured. No data leaves the user's machine when this provider is selected."
-
-### Pre-submission checklist
-
-- [ ] HTTP localhost justification included in store listing (see above)
-- [ ] `"windows"` permission added to `manifest.json` (required for `chrome.windows.getCurrent()` — see `reports/mv3-audit.md`)
-- [ ] Store screenshots match current UI
-- [ ] Version bumped in `manifest.json` and `package.json`
-
----
-
-## Contributing
-
-PRs welcome. Run `npm test` before submitting. Zero runtime dependencies — keep it that way.
-
-## License
-
-MIT
+感谢 Srinivas Vaddi 和 [vaddisrinivas/gtabs](https://github.com/vaddisrinivas/gtabs) 的贡献者。中文版沿用 [MIT 许可证](gtabs-cn/LICENSE)，复用了原版的图标、网页片段提取、模型调用和分组校验逻辑。中文侧栏、按需提醒、最近标签保护和撤销流程由本分支独立维护。
