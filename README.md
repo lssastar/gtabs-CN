@@ -4,6 +4,8 @@
 
 基于 [原版 gTabs](https://github.com/vaddisrinivas/gtabs) 开发的非官方中文扩展，支持 DeepSeek、第三方 OpenAI 兼容接口、Ollama 和 Chrome 本地 AI。
 
+感谢原作者 Srinivas Vaddi 及所有贡献者的开源贡献。
+
 [下载中文版源码 ZIP](https://github.com/lssastar/gtabs-CN/archive/refs/heads/cn.zip) · [安装与使用](#安装与使用) · [隐私说明](gtabs-cn/PRIVACY.md) · [更新记录](gtabs-cn/CHANGELOG.md) · [English](gtabs-cn/README.en.md)
 
 ![分组流程示意：16 个标签页中保留最近打开的 5 页，跳过 3 页，为其余 8 页生成可编辑的分组建议](gtabs-cn/docs/preview.svg)
